@@ -57,8 +57,8 @@ class Photo < ApplicationRecord
     stars.positive?
   end
 
-  def rated?
-    stars.positive?
+  def location_info
+    ::Gallery::Environ::LocationInfo.from_photo(self)
   end
 
   # Placardable baseline ITEM_FIELDS derived from intrinsic Photo metadata

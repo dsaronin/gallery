@@ -18,7 +18,7 @@
   
 #----------------------------------------------------------
 # +++++++++++++++++++++++++++++++++++++++++++++++++
-module Gallery              # Define the top-level module  Gallery::
+module Gallery         
 # +++++++++++++++++++++++++++++++++++++++++++++++++
 
 class Environ
@@ -30,6 +30,7 @@ class Environ
 #----------------------------------------------------------
   require_relative 'environ/session_state'
   require_relative 'environ/cc_license'
+  require_relative 'environ/location_info'
   require_relative 'environ/placard_data'
   require_relative 'environ/dictionaries'
 # +++++++++++++++++++++++++++++++++++++++++++++++++
