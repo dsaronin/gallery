@@ -11,20 +11,19 @@ default_url = Gallery::Environ.instance.mtaani_locate_url
 raise "Expected default MTAANI URL http://uwanda:9011/locate, got #{default_url}" unless default_url == "http://uwanda:9011/locate"
 puts "  [PASS] Gallery::Environ default mtaani_locate_url verified (#{default_url})."
 
-# 2. Verify matched payload contract (resolved + features array of names)
+# 2. Verify matched payload contract (format=short location hash with string arrays)
 captured_uri = nil
 matched_payload = {
-  "matched" => true,
-  "cached"  => false,
-  "resolved" => {
-    "local"  => "Kyburz",
-    "region" => "California",
-    "nation" => "United States"
-  },
-  "features" => [
-    { "name" => "Eldorado National Forest" },
-    { "name" => "South Fork American River" }
-  ]
+  "matched"   => true,
+  "cache_key" => "33.750|-84.376",
+  "format"    => "short",
+  "location"  => {
+    "nation"   => ["US"],
+    "region"   => ["Georgia"],
+    "admins"   => ["Fulton"],
+    "local"    => ["Atlanta"],
+    "features" => ["Butler", "Martin", "Martin", "Martin", "Rawson-Washington"]
+  }
 }.to_json
 
 client = Gallery::MtaaniClient.new(
@@ -35,14 +34,14 @@ client = Gallery::MtaaniClient.new(
   end
 )
 
-res = client.locate(latitude: 38.77442, longitude: -120.29614)
-raise "Expected query params in URI" unless captured_uri.query.include?("lat=38.77442") && captured_uri.query.include?("lon=-120.29614")
+res = client.locate(latitude: 33.75031167, longitude: -84.37556332)
+raise "Expected query params in URI" unless captured_uri.query.include?("lat=33.75031167") && captured_uri.query.include?("lon=-84.37556332") && captured_uri.query.include?("format=short")
 raise "Expected matched? == true" unless res.matched? && !res.error?
-raise "Expected local 'Kyburz'" unless res.location.local == "Kyburz"
-raise "Expected region 'California'" unless res.location.region == "California"
-raise "Expected nation 'United States'" unless res.location.nation == "United States"
-raise "Expected default feature 'Eldorado National Forest'" unless res.location.feature == "Eldorado National Forest"
-raise "Expected features array of strings" unless res.features == ["Eldorado National Forest", "South Fork American River"]
+raise "Expected local 'Atlanta'" unless res.location.local == "Atlanta"
+raise "Expected region 'Georgia'" unless res.location.region == "Georgia"
+raise "Expected nation 'US'" unless res.location.nation == "US"
+raise "Expected default feature 'Butler'" unless res.location.feature == "Butler"
+raise "Expected deduplicated features array" unless res.features == ["Butler", "Martin", "Rawson-Washington"]
 puts "  [PASS] Matched response parsing (LocationInfo + features array) verified."
 
 # 3. Verify unmatched ("matched": false) and error handling

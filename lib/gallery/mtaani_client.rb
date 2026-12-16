@@ -50,7 +50,7 @@ module Gallery
       query_params = URI.decode_www_form(uri.query.to_s).to_h
       query_params["lat"]          = latitude.to_s
       query_params["lon"]          = longitude.to_s
-      query_params["format"]       = "full"
+      query_params["format"]       = ::Gallery::Environ::MTAANI_LOCATE_FORMAT
       query_params["max_features"] = max_features.to_s
       uri.query = URI.encode_www_form(query_params)
       uri
@@ -70,6 +70,7 @@ module Gallery
 
     def parse_http_response(response)
       code = response.code.to_i
+      ::Gallery::Environ.log_info("MTAANI lookup response (HTTP #{code}): #{response.body}")
       return error_result("MTAANI returned HTTP #{code}.") unless code == 200
 
       build_lookup_result(JSON.parse(response.body))
@@ -88,13 +89,13 @@ module Gallery
         )
       end
 
-      resolved      = payload["resolved"] || {}
-      feature_names = extract_feature_names(payload["features"])
+      loc_data      = payload["location"] || {}
+      feature_names = extract_feature_names(loc_data["features"])
 
       location = ::Gallery::Environ::LocationInfo.new(
-        local:   resolved["local"],
-        region:  resolved["region"],
-        nation:  resolved["nation"],
+        local:   first_present_string(loc_data["local"]),
+        region:  first_present_string(loc_data["region"]),
+        nation:  first_present_string(loc_data["nation"]),
         feature: feature_names.first
       )
 
@@ -107,13 +108,19 @@ module Gallery
       )
     end
 
+    def first_present_string(values)
+      Array(values).each do |val|
+        str = val.to_s.strip
+        return str unless str.empty?
+      end
+      nil
+    end
+
     def extract_feature_names(raw_features)
       Array(raw_features).filter_map do |item|
-        next unless item.is_a?(Hash)
-
-        name = item["name"].to_s.strip
-        name.empty? ? nil : name
-      end
+        str = item.to_s.strip
+        str.empty? ? nil : str
+      end.uniq
     end
 
     def error_result(message)

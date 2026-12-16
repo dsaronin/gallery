@@ -78,6 +78,7 @@ class Environ
 
 # MTAANI reverse-geocoding LAN microservice defaults
     DEFAULT_MTAANI_LOCATE_URL = "http://uwanda:9011/locate".freeze
+    MTAANI_LOCATE_FORMAT      = "short".freeze
     MTAANI_OPEN_TIMEOUT_SEC   = 2
     MTAANI_READ_TIMEOUT_SEC   = 5
     MTAANI_MAX_FEATURES       = 5
