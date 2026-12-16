@@ -31,6 +31,8 @@
             %span.wall-year= raw("&emsp;#{h(pd.date_created_display)}")
         - if pd.subject.present?
           .wall-subject= "Subject: #{pd.subject}"
+        - if pd.location_display.present?
+          .wall-location= pd.location_display
       - else
         .wall-primary-title-line
           %span.wall-primary-title= pd.title.presence || "Untitled"
@@ -40,6 +42,8 @@
           .wall-secondary-artist= pd.artist_name
         - if pd.subject.present?
           .wall-subject= "Subject: #{pd.subject}"
+        - if pd.location_display.present?
+          .wall-location= pd.location_display
 
       .wall-spacer-1x
 

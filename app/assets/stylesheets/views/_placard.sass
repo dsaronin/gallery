@@ -610,14 +610,18 @@
         font-style: normal
         color: colors.$colorBlack
 
-    // Subject / Model Attribution: 12pt Regular (1em)
-    .wall-subject
+    // Subject / Model & Location Attribution: 0.9em Italic
+    .wall-subject,
+    .wall-location
       margin-top: 0.35em
       font-size: 0.9em
       font-weight: 400
       font-style: italic
       line-height: 1.25
       color: colors.$colorBlack
+
+    .wall-subject + .wall-location
+      margin-top: 0.15em
 
     // Blank line spacers (14pt = 1.1667em at 12pt base)
     .wall-spacer-1x

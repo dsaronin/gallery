@@ -38,12 +38,13 @@ module Gallery
     YEAR_EM                = 1.05
     PRICE_EM               = 1.10
     SUBTITLE_EM            = 1.0
-    BODY_EM                = 1.0
-    SUBJECT_EM             = 0.90
-    NOTES_PARAGRAPH_GAP_EM = 0.45
-    SECONDARY_TOP_GAP_EM   = 0.25
-    SUBJECT_TOP_GAP_EM     = 0.20
-    SUBTITLE_BOTTOM_GAP_EM = 0.25
+    BODY_EM                      = 1.0
+    SUBJECT_EM                   = 0.90
+    NOTES_PARAGRAPH_GAP_EM       = 0.45
+    SECONDARY_TOP_GAP_EM         = 0.25
+    SUBJECT_TOP_GAP_EM           = 0.20
+    LOCATION_AFTER_SUBJECT_GAP_EM = 0.10
+    SUBTITLE_BOTTOM_GAP_EM       = 0.25
 
     # Crop Mark Geometry (Points)
     CROP_MARK_STROKE_PT    = 0.4
@@ -338,10 +339,11 @@ def render_placard_cell(pdf, pd)
       pdf.move_down([SUBTITLE_BOTTOM_GAP_EM * base_pt, pdf.cursor].min)
     end
 
-def render_solo_header(pdf, pd, base_pt)
+    def render_solo_header(pdf, pd, base_pt)
       render_solo_title_line(pdf, pd, base_pt)
       render_solo_artist(pdf, pd.artist_name, base_pt) if pd.artist_name.present?
       render_subject_line(pdf, pd, base_pt)
+      render_location_line(pdf, pd, base_pt)
     end
 
     def render_solo_title_line(pdf, pd, base_pt)
@@ -392,6 +394,7 @@ def render_group_header(pdf, pd, base_pt)
       render_group_artist(pdf, pd.artist_name, base_pt) if pd.artist_name.present?
       render_group_title_line(pdf, pd, base_pt)
       render_subject_line(pdf, pd, base_pt)
+      render_location_line(pdf, pd, base_pt)
     end
 
     def render_group_artist(pdf, artist_name, base_pt)
@@ -417,6 +420,18 @@ def render_group_header(pdf, pd, base_pt)
       pdf.fill_color(COLOR_DEEP_BLACK)
       pdf.font(BODY_FONT_FAMILY, style: :italic, size: subj_pt) do
         pdf.text("Subject: #{pd.subject}", leading: leading_for(subj_pt, 1.25))
+      end
+    end
+
+    def render_location_line(pdf, pd, base_pt)
+      return unless pd.location_display.present?
+
+      top_gap_em = pd.subject.present? ? LOCATION_AFTER_SUBJECT_GAP_EM : SUBJECT_TOP_GAP_EM
+      pdf.move_down(top_gap_em * base_pt)
+      loc_pt = SUBJECT_EM * base_pt
+      pdf.fill_color(COLOR_DEEP_BLACK)
+      pdf.font(BODY_FONT_FAMILY, style: :italic, size: loc_pt) do
+        pdf.text(pd.location_display, leading: leading_for(loc_pt, 1.25))
       end
     end
 

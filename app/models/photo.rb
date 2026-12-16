@@ -67,21 +67,13 @@ class Photo < ApplicationRecord
       title:                photo_dsc.presence || File.basename(filename.to_s, ".*").presence,
       subject:              talent&.talent_name.presence,
       date_created_display: photodate&.year&.to_s,
-      location_display:     formatted_coordinates,
+      location_display:     location_info.to_display,
       curatorial_notes:     notes.presence
     }.compact
   end
 
   def placard_provenance_status
     :intrinsic
-  end
-
-  private
-
-  def formatted_coordinates
-    return nil unless latitude.present? && longitude.present?
-
-    format("%.4f, %.4f", latitude, longitude)
   end
 
 

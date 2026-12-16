@@ -50,6 +50,10 @@ module Gallery
         !blank?
       end
 
+      def to_display
+        [local, region, nation].compact_blank.join(", ").presence
+      end
+
       def to_photo_attributes
         {
           location_local:   local,
