@@ -18,7 +18,12 @@ Rails.application.routes.draw do
   get 'catalog/index'
   get 'catalog/selectcatalog'
   post 'catalog/loadphotos'
-  resources :catalog, only: [:show, :update, :destroy], concerns: :gang_taggable
+  resources :catalog, only: [:show, :update, :destroy], concerns: :gang_taggable do
+    member do
+      post :lookup_location
+      post :assign_location
+    end
+  end
 
 # *********************************************
   resources :photo,  only: [:show, :update] do

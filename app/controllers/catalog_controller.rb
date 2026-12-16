@@ -6,7 +6,7 @@
 class CatalogController < ApplicationController
   include CatalogHelper
   include CollectionGangTaggable
-  before_action :validate_catalog, :only => [:show, :assign_tag]
+  before_action :validate_catalog, only: [:show, :assign_tag, :lookup_location, :assign_location]
  
 # ----------------------------------------------------------
   # GALLERY_PATH, GALLERY_BASE, GALLERY_SOURCE
@@ -24,6 +24,39 @@ class CatalogController < ApplicationController
 # show  -- show thumbnail pics of all photos in selected catalog
 # ----------------------------------------------------------
   def show
+    initialize_gang_location_state
+  end
+
+# ----------------------------------------------------------
+# lookup_location  -- queries MTAANI from a geotagged catalog photo for review
+# ----------------------------------------------------------
+  def lookup_location
+    initialize_gang_location_state
+    source_photo = resolve_lookup_photo
+
+    if source_photo.nil?
+      @lookup_alert = "No geotagged photos available in catalog for MTAANI lookup."
+    else
+      apply_mtaani_lookup(source_photo)
+    end
+
+    respond_to_location_lookup
+  end
+
+# ----------------------------------------------------------
+# assign_location  -- gang-assigns location fields across catalog photos
+# ----------------------------------------------------------
+  def assign_location
+    location_info    = ::Gallery::Environ::LocationInfo.from_params(params)
+    overwrite_blanks = ActiveModel::Type::Boolean.new.cast(params[:overwrite_blanks])
+
+    if location_info.blank? && !overwrite_blanks
+      redirect_to @catalog, alert: "Enter or look up at least one location field to assign."
+      return
+    end
+
+    result = @catalog.gang_assign_location!(location_info, overwrite_blanks: overwrite_blanks)
+    redirect_to @catalog, notice: format_gang_location_notice(result)
   end
 
 # ----------------------------------------------------------
@@ -195,6 +228,72 @@ def update
 
   def catalog_params
     params.require(:catalog).permit(:name, :talent_id)
+  end
+
+  def initialize_gang_location_state
+    @location_info   = ::Gallery::Environ::LocationInfo.new
+    @feature_options = []
+    @lookup_notice   = nil
+    @lookup_alert    = nil
+  end
+
+  def resolve_lookup_photo
+    geotagged = @catalog.photos.where.not(latitude: nil, longitude: nil)
+    if params[:photo_id].present?
+      geotagged.find_by(id: params[:photo_id]) || @catalog.first_geotagged_photo
+    else
+      @catalog.first_geotagged_photo
+    end
+  end
+
+  def apply_mtaani_lookup(source_photo)
+    result = mtaani_client.locate(latitude: source_photo.latitude, longitude: source_photo.longitude)
+    if result.error?
+      @lookup_alert = result.error
+    elsif !result.matched?
+      @lookup_alert = "No MTAANI match found for #{source_photo.photo_dsc}."
+    else
+      @location_info   = result.location
+      @feature_options = result.features
+      @lookup_notice   = "Resolved from #{source_photo.photo_dsc}; review and apply."
+    end
+  end
+
+  def mtaani_client
+    ::Gallery::MtaaniClient.new
+  end
+
+  def respond_to_location_lookup
+    respond_to do |format|
+      format.turbo_stream do
+        render turbo_stream: turbo_stream.replace(
+          "catalog_gang_location_#{@catalog.id}",
+          partial: "catalog/gang_location",
+          locals:  gang_location_locals
+        )
+      end
+      format.html { render :show, status: :ok }
+    end
+  end
+
+  def gang_location_locals
+    {
+      catalog:         @catalog,
+      location_info:   @location_info,
+      feature_options: @feature_options,
+      lookup_notice:   @lookup_notice,
+      lookup_alert:    @lookup_alert
+    }
+  end
+
+  def format_gang_location_notice(result)
+    summary = [result.location.feature, result.location.local, result.location.region, result.location.nation].compact.join(", ")
+    label   = summary.presence || "(cleared fields)"
+    if result.total_count.zero?
+      "No photos in catalog for location update."
+    else
+      "Assigned location #{label} across #{result.total_count} #{'photo'.pluralize(result.total_count)} (#{result.updated_count} updated, #{result.skipped_count} unchanged)."
+    end
   end
 
 

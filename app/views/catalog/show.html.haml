@@ -27,6 +27,7 @@
 
     - if @catalog.photos.any?
       = render partial: "shared/collection_gang_tag", locals: { assign_tag_path: assign_tag_catalog_path(@catalog) }
+      = render partial: "catalog/gang_location", locals: { catalog: @catalog, location_info: @location_info, feature_options: @feature_options, lookup_notice: @lookup_notice, lookup_alert: @lookup_alert }
 
     - if is_curated
       - portfolios  = @catalog.curated_portfolios

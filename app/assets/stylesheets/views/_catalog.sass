@@ -260,6 +260,117 @@
       &:hover
         text-decoration: underline
 
+    .collection-gang-location-section
+      margin-top: 0.6em
+      padding-top: 0.6em
+      border-top: 1px solid colors.$colorBGray200
+
+      .assoc-list
+        margin: 0
+        padding: 0
+        display: flex
+        flex-direction: column
+        gap: 0.35em
+
+      .assoc-location-row
+        display: flex
+        flex-direction: row
+        align-items: flex-start
+        font-size: 0.8rem
+        line-height: 1.35
+
+        dt
+          min-width: 6.5em
+          flex-shrink: 0
+          font-weight: 900
+          text-transform: lowercase
+          color: colors.$BG_HEADER
+          margin: 0
+          padding-top: 0.2em
+
+        dd
+          margin: 0
+          padding: 0
+          flex-grow: 1
+          display: flex
+          flex-wrap: wrap
+          align-items: center
+          gap: 0.45em 0.75em
+
+      .inline-location-lookup-form,
+      .inline-location-form
+        display: inline-flex
+        flex-wrap: wrap
+        align-items: center
+        gap: 0.35em
+        margin: 0
+
+      .location-input,
+      .location-source-select,
+      .location-feature-select
+        width: auto
+        margin: 0
+        padding: 0.2em 0.45em
+        font-size: 0.75rem
+        background-color: colors.$colorBGray050
+        color: colors.$colorBGray800
+        border: 1px solid colors.$colorBGray200
+        +md.BEVEL_CORNER(3px)
+
+      .location-input
+        min-width: 9.5em
+
+      .location-feature-select
+        min-width: 12em
+
+      .location-overwrite-label
+        display: inline-flex
+        align-items: center
+        gap: 0.25em
+        font-size: 0.72rem
+        color: colors.$colorBGray700
+        cursor: pointer
+
+      .btn-location-lookup,
+      .btn-location-apply
+        width: auto
+        margin: 0
+        padding: 0.2em 0.55em
+        font-size: 0.75rem
+        font-weight: bold
+        background-color: colors.$FG_HEADER
+        color: colors.$BG_HEADER
+        border: 1px solid colors.$colorBGray200
+        cursor: pointer
+        +md.BEVEL_CORNER(3px)
+
+        &:hover
+          background-color: colors.$colorBGray100
+
+      .location-lookup-notice
+        margin: 0.35em 0 0 6.5em
+        font-size: 0.75rem
+        font-weight: bold
+        color: colors.$colorSecondary900
+
+      .location-lookup-alert
+        margin: 0.35em 0 0 6.5em
+        font-size: 0.75rem
+        font-weight: bold
+        color: colors.$TURKIYE_RED
+
+      @media (max-width: 500px)
+        .assoc-location-row
+          flex-direction: column
+          gap: 0.25em
+
+          dt
+            min-width: 0
+
+        .location-lookup-notice,
+        .location-lookup-alert
+          margin-left: 0
+
     .curated-usage-section
       margin-top: 1.5em
       padding-top: 0.9em
