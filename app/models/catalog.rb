@@ -5,6 +5,7 @@
 
 class Catalog < ApplicationRecord
   include GangTaggable
+  include GangLocatable
 
 # ------------------------------------------------------------------------------
   belongs_to :talent, optional: true

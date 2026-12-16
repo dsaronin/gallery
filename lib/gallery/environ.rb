@@ -15,6 +15,7 @@
   require 'securerandom'
   require_relative "curation_criteria"
   require_relative "placard_pdf_generator"
+  require_relative "mtaani_client"
   
 #----------------------------------------------------------
 # +++++++++++++++++++++++++++++++++++++++++++++++++
@@ -75,6 +76,12 @@ class Environ
     MAX_PORTFOLIO_SIZE  = 60
     MAX_EXHIBITION_SIZE = 40
 
+# MTAANI reverse-geocoding LAN microservice defaults
+    DEFAULT_MTAANI_LOCATE_URL = "http://uwanda:9011/locate".freeze
+    MTAANI_OPEN_TIMEOUT_SEC   = 2
+    MTAANI_READ_TIMEOUT_SEC   = 5
+    MTAANI_MAX_FEATURES       = 5
+
 # Physical wall placard paper dimensions & proportional scales
 # Symbolic keys (:a6, :a5, :a7) and UI labels remain A-series; physical dimensions
 # are mapped to US Letter subdivisions (L6: 5.5x4.25in, L5: 8.5x5.5in, L7: 4.25x2.75in).
@@ -91,7 +98,7 @@ class Environ
 
   #  ------------------------------------------------------------
   #  ------------------------------------------------------------
-  attr_reader :photo_path, :photo_base, :photo_source, :photo_dotfile, :target_pictures_path, :initialized_at, :app_name, :app_version
+  attr_reader :photo_path, :photo_base, :photo_source, :photo_dotfile, :target_pictures_path, :mtaani_locate_url, :initialized_at, :app_name, :app_version
   #  ------------------------------------------------------------
 
   #  ------------------------------------------------------------
@@ -104,6 +111,7 @@ class Environ
     @photo_source         = ENV["GALLERY_SOURCE"] || "darktable_exported"
     @photo_dotfile        = ENV["GALLERY_DOTFILE"] || ".gallery"
     @target_pictures_path = File.join(@photo_path, @photo_base)
+    @mtaani_locate_url    = ENV["MTAANI_LOCATE_URL"].presence || DEFAULT_MTAANI_LOCATE_URL
     @initialized_at       = nil
   end
 
