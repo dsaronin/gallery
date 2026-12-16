@@ -25,12 +25,36 @@ class PhotoController < ApplicationController
   before_action :validate_photo, only: %i[
     show update assign_tag remove_tag
     assign_portfolio remove_portfolio assign_exhibition remove_exhibition
+    lookup_location assign_location
   ]
  
   def show
-    @assigned_tags = @photo.tags.includes(:category).order("categories.name, tags.name")
-    @categories    = Category.includes(:tags).order(:name)
-    @available_tags = Tag.where.not(id: @photo.tag_ids).order(:name)
+    load_photo_show_collections
+    initialize_photo_location_state
+  end
+
+  def lookup_location
+    initialize_photo_location_state
+
+    if @photo.latitude.blank? || @photo.longitude.blank?
+      @lookup_alert = "Photo has no geotag coordinates for MTAANI lookup."
+    else
+      apply_photo_mtaani_lookup
+    end
+
+    respond_to_photo_location_lookup
+  end
+
+  def assign_location
+    location_info = ::Gallery::Environ::LocationInfo.from_params(params)
+
+    if @photo.update(location_info.to_photo_attributes)
+      initialize_photo_location_state
+      @lookup_notice = "Location saved."
+      respond_to_photo_location_save
+    else
+      head :unprocessable_entity
+    end
   end
 
   def update
@@ -122,6 +146,82 @@ class PhotoController < ApplicationController
 
   def photo_params
     params.require(:photo).permit(:stars, :photo_dsc, :notes, :talent_id)
+  end
+
+  def load_photo_show_collections
+    @assigned_tags  = @photo.tags.includes(:category).order("categories.name, tags.name")
+    @categories     = Category.includes(:tags).order(:name)
+    @available_tags = Tag.where.not(id: @photo.tag_ids).order(:name)
+  end
+
+  def initialize_photo_location_state
+    @location_info   = @photo.location_info
+    @feature_options = [@location_info.feature].compact_blank
+    @lookup_notice   = nil
+    @lookup_alert    = nil
+  end
+
+  def apply_photo_mtaani_lookup
+    result = mtaani_client.locate(latitude: @photo.latitude, longitude: @photo.longitude)
+    if result.error?
+      @lookup_alert = result.error
+    elsif !result.matched?
+      @lookup_alert = "No MTAANI match found for #{@photo.photo_dsc}."
+    else
+      @location_info   = result.location
+      @feature_options = ([result.location.feature] + result.features).compact_blank.uniq
+      @lookup_notice   = "Resolved from MTAANI; review and save."
+    end
+  end
+
+  def mtaani_client
+    ::Gallery::MtaaniClient.new
+  end
+
+  def respond_to_photo_location_lookup
+    respond_to do |format|
+      format.turbo_stream do
+        render turbo_stream: turbo_stream.replace(
+          "photo_location_#{@photo.id}",
+          partial: "photo/location",
+          locals:  photo_location_locals
+        )
+      end
+      format.html do
+        load_photo_show_collections
+        render :show, status: :ok
+      end
+    end
+  end
+
+  def respond_to_photo_location_save
+    respond_to do |format|
+      format.turbo_stream do
+        render turbo_stream: [
+          turbo_stream.replace(
+            "photo_specs_#{@photo.id}",
+            partial: "photo/specs",
+            locals:  { photo: @photo }
+          ),
+          turbo_stream.replace(
+            "photo_location_#{@photo.id}",
+            partial: "photo/location",
+            locals:  photo_location_locals
+          )
+        ]
+      end
+      format.html { redirect_to photo_path(@photo), notice: @lookup_notice }
+    end
+  end
+
+  def photo_location_locals
+    {
+      photo:           @photo,
+      location_info:   @location_info,
+      feature_options: @feature_options,
+      lookup_notice:   @lookup_notice,
+      lookup_alert:    @lookup_alert
+    }
   end
 
 # ------------------------------------------------------------------------------

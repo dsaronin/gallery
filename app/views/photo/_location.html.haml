@@ -1,0 +1,29 @@
+-# app/views/photo/_location.html.haml
+- location_info   ||= photo.location_info
+- feature_options ||= [location_info.feature].compact_blank
+- lookup_notice   ||= nil
+- lookup_alert    ||= nil
+- has_geotag        = photo.latitude.present? && photo.longitude.present?
+
+= turbo_frame_tag "photo_location_#{photo.id}" do
+  .photo-location-wrapper
+    - if has_geotag
+      = form_with url: lookup_location_photo_path(photo), method: :post, class: "inline-location-lookup-form" do |lf|
+        = lf.submit "MTAANI »", class: "btn-location-lookup"
+
+    = form_with url: assign_location_photo_path(photo), method: :patch, class: "inline-location-form" do |f|
+      = f.text_field :location_local,  value: location_info.local,  placeholder: "Local (city/town)",   class: "location-input"
+      = f.text_field :location_region, value: location_info.region, placeholder: "Region (state/prov)", class: "location-input"
+      = f.text_field :location_nation, value: location_info.nation, placeholder: "Nation (country)",    class: "location-input"
+      - if has_geotag
+        - candidate_names = ([location_info.feature] + Array(feature_options)).compact_blank.uniq
+        - select_choices  = [["(No feature)", ""]] + candidate_names.map { |name| [name, name] }
+        = f.select :location_feature, options_for_select(select_choices, location_info.feature.to_s), {}, { class: "location-feature-select" }
+      - else
+        = f.text_field :location_feature, value: location_info.feature, placeholder: "Feature (park/landmark)", class: "location-input"
+      = f.submit "Save Location", class: "btn-location-apply"
+
+  - if lookup_notice.present?
+    %p.location-lookup-notice= lookup_notice
+  - if lookup_alert.present?
+    %p.location-lookup-alert= lookup_alert

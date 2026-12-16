@@ -1,0 +1,13 @@
+-# app/views/photo/_specs.html.haml
+- admin_location = [photo.location_local, photo.location_region, photo.location_nation].compact_blank.join(", ")
+
+%p.specs{ id: "photo_specs_#{photo.id}" }
+  = photo.photodate&.strftime("%m/%d/%Y") || "~"
+  &ensp;
+  = "#{photo.width} × #{photo.height}"
+  - if photo.latitude.present? && photo.longitude.present?
+    &ensp;
+    = "#{photo.latitude} ⌖ #{photo.longitude}"
+  - if admin_location.present?
+    &ensp;
+    = admin_location

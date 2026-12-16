@@ -34,6 +34,8 @@ Rails.application.routes.draw do
       delete 'remove_portfolio/:portfolio_id', action: :remove_portfolio, as: :remove_portfolio
       post   'assign_exhibition'
       delete 'remove_exhibition/:exhibition_id', action: :remove_exhibition, as: :remove_exhibition
+      post   'lookup_location'
+      patch  'assign_location'
     end
   end
 
