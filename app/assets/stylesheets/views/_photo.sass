@@ -54,7 +54,7 @@
         flex-grow: 1
         color: colors.$colorBGray500
 
-    .assoc-tags-row, .assoc-portfolios-row, .assoc-exhibitions-row
+    .assoc-tags-row, .assoc-portfolios-row, .assoc-exhibitions-row, .assoc-location-row
       align-items: flex-start
 
       dd
@@ -139,14 +139,73 @@
             &:hover
               background-color: colors.$colorBGray100
 
+        .photo-location-wrapper
+          display: flex
+          flex-wrap: wrap
+          align-items: center
+          gap: 0.35em 0.5em
+
+        .inline-location-lookup-form,
+        .inline-location-form
+          display: inline-flex
+          flex-wrap: wrap
+          align-items: center
+          gap: 0.25em
+          margin: 0
+
+        .location-input,
+        .location-feature-select
+          width: auto
+          margin: 0
+          padding: 0.15em 0.35em
+          font-size: 0.7rem
+          background-color: colors.$colorBGray050
+          color: colors.$colorBGray800
+          border: 1px solid colors.$colorBGray200
+          +md.BEVEL_CORNER(3px)
+
+        .location-input
+          min-width: 7.5em
+
+        .location-feature-select
+          min-width: 9.5em
+
+        .btn-location-lookup,
+        .btn-location-apply
+          width: auto !important
+          padding: 0.15em 0.45em !important
+          margin: 0 !important
+          font-size: 0.7rem !important
+          font-weight: bold
+          background-color: colors.$FG_HEADER
+          color: colors.$BG_HEADER
+          border: 1px solid colors.$colorBGray200
+          cursor: pointer
+          +md.BEVEL_CORNER(3px)
+
+          &:hover
+            background-color: colors.$colorBGray100
+
+        .location-lookup-notice
+          margin: 0.25em 0 0 0
+          font-size: 0.7rem
+          font-weight: bold
+          color: colors.$colorSecondary900
+
+        .location-lookup-alert
+          margin: 0.25em 0 0 0
+          font-size: 0.7rem
+          font-weight: bold
+          color: colors.$TURKIYE_RED
+
   &.portrait
     flex-direction: row
 
     .pane-col-primary, .pane-col-secondary
-        width: 100%
-        display: flex
-        flex-direction: column
-        gap: 0.1em
+      width: 100%
+      display: flex
+      flex-direction: column
+      gap: 0.1em
 
     #photo-stage
       width: 50%

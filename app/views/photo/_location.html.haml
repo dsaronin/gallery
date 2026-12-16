@@ -21,7 +21,7 @@
         = f.select :location_feature, options_for_select(select_choices, location_info.feature.to_s), {}, { class: "location-feature-select" }
       - else
         = f.text_field :location_feature, value: location_info.feature, placeholder: "Feature (park/landmark)", class: "location-input"
-      = f.submit "Save Location", class: "btn-location-apply"
+      = f.submit "Save »", class: "btn-location-apply"
 
   - if lookup_notice.present?
     %p.location-lookup-notice= lookup_notice

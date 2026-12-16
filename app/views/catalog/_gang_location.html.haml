@@ -15,7 +15,7 @@
             = form_with url: lookup_location_catalog_path(catalog), method: :post, class: "inline-location-lookup-form" do |lf|
               - if geotagged_photos.size > 1
                 = lf.select :photo_id, options_from_collection_for_select(geotagged_photos, :id, :photo_dsc, params[:photo_id]), {}, { class: "location-source-select" }
-              = lf.submit "Lookup MTAANI", class: "btn-location-lookup"
+              = lf.submit "MTAANI »", class: "btn-location-lookup"
 
           = form_with url: assign_location_catalog_path(catalog), method: :post, data: { turbo_frame: "_top" }, class: "inline-location-form" do |f|
             = f.text_field :location_local,   value: location_info.local,   placeholder: "Local (city/town)", class: "location-input"
@@ -26,7 +26,7 @@
             %label.location-overwrite-label
               = f.check_box :overwrite_blanks, {}, "1", "0"
               Overwrite blanks
-            = f.submit "Apply Location", class: "btn-location-apply"
+            = f.submit "Apply »", class: "btn-location-apply"
 
     - if lookup_notice.present?
       %p.location-lookup-notice= lookup_notice
