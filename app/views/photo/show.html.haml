@@ -12,6 +12,7 @@
     .pane-col-primary
       .pane-header
         %h3= @photo.photo_dsc.presence || "???"
+        = link_to "« Catalog", catalog_path(@photo.catalog), class: "header-back-link", data: { turbo: false }
 
       .pane-meta-row
         .meta-details

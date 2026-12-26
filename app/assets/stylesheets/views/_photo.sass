@@ -198,6 +198,24 @@
           font-weight: bold
           color: colors.$TURKIYE_RED
 
+  .pane-header
+    display: flex
+    flex-direction: row
+    align-items: baseline
+    justify-content: space-between
+    gap: 0.75em
+    flex-wrap: wrap
+
+    .header-back-link
+      font-size: 0.8rem
+      font-weight: bold
+      color: colors.$colorSecondary900
+      text-decoration: none
+      white-space: nowrap
+
+      &:hover
+        text-decoration: underline
+
   &.portrait
     flex-direction: row
 
