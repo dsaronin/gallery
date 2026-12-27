@@ -56,6 +56,14 @@ class Photo < ApplicationRecord
   def rated?
     stars.positive?
   end
+  
+  def prev_in_catalog
+    catalog.photos.where("id < ?", id).order(id: :desc).first
+  end
+
+  def next_in_catalog
+    catalog.photos.where("id > ?", id).order(id: :asc).first
+  end
 
   def location_info
     ::Gallery::Environ::LocationInfo.from_photo(self)

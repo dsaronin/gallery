@@ -12,7 +12,18 @@
     .pane-col-primary
       .pane-header
         %h3= @photo.photo_dsc.presence || "???"
-        = link_to "« Catalog", catalog_path(@photo.catalog), class: "header-back-link", data: { turbo: false }
+        .header-actions
+          = link_to "« Catalog", catalog_path(@photo.catalog), class: "header-back-link", data: { turbo: false }
+          .item-nav-group
+            - if @prev_photo.present?
+              = link_to ::Gallery::Environ::NAV_PREV_GLYPH, photo_path(@prev_photo), class: "item-nav-btn nav-prev", title: "Previous photo in catalog"
+            - else
+              %span.item-nav-btn.nav-prev.disabled{ title: "First photo in catalog" }= ::Gallery::Environ::NAV_PREV_GLYPH
+
+            - if @next_photo.present?
+              = link_to ::Gallery::Environ::NAV_NEXT_GLYPH, photo_path(@next_photo), class: "item-nav-btn nav-next", title: "Next photo in catalog"
+            - else
+              %span.item-nav-btn.nav-next.disabled{ title: "Last photo in catalog" }= ::Gallery::Environ::NAV_NEXT_GLYPH
 
       .pane-meta-row
         .meta-details

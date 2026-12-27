@@ -201,10 +201,15 @@
   .pane-header
     display: flex
     flex-direction: row
-    align-items: baseline
+    align-items: center
     justify-content: space-between
     gap: 0.75em
     flex-wrap: wrap
+
+    .header-actions
+      display: inline-flex
+      align-items: center
+      gap: 0.6em
 
     .header-back-link
       font-size: 0.8rem
@@ -215,6 +220,14 @@
 
       &:hover
         text-decoration: underline
+
+    .item-nav-group
+      display: inline-flex
+      align-items: center
+      gap: 0.35em
+
+      .item-nav-btn
+        +md.MD_ICON_NAV
 
   &.portrait
     flex-direction: row

@@ -29,6 +29,8 @@ class PhotoController < ApplicationController
   ]
  
   def show
+    @prev_photo = @photo.prev_in_catalog
+    @next_photo = @photo.next_in_catalog
     load_photo_show_collections
     initialize_photo_location_state
   end
