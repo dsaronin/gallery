@@ -114,36 +114,7 @@ class CatalogController < ApplicationController
     # Update session state hook
     gallery_state.current_catalog_id = catalog.id
 
-    meta_all = Exiftool.new(photo_files)
-    ingested_count = 0
-
-    photo_files.each do |photofile|
-      target_fn = filepath_to_fn(photofile)
-      next if catalog.photos.exists?(filename: target_fn)
-
-      m = meta_all.result_for(photofile).to_hash
-      lat   = m[:gps_latitude]
-      long  = m[:gps_longitude]
-      dtime = m[:create_date]
-      width = m[:image_width]
-      height = m[:image_height]
-      dsc   = fn_to_dsc(photofile, dirpath)
-
-      photo_date = if dtime.present?
-                     dtime.to_s.sub(/:/, "/").sub(/:/, "/").to_datetime rescue nil
-                   end
-
-      catalog.photos.create!(
-        photo_dsc: dsc,
-        filename: target_fn,
-        photodate: photo_date,
-        latitude: lat,
-        longitude: long,
-        width: width,
-        height: height
-      )
-      ingested_count += 1
-    end
+    ingested_count = ingest_photos_into(catalog, photo_files, dirpath)
 
     flash[:alert]  = "#{dotfile_warning} " if dotfile_warning.present?
     flash[:notice] = "Ingested catalog '#{catalog.name}' (#{ingested_count} photos loaded)."
@@ -228,6 +199,43 @@ def update
 
   def catalog_params
     params.require(:catalog).permit(:name, :talent_id)
+  end
+
+  def ingest_photos_into(catalog, photo_files, dirpath)
+    existing_fns = catalog.photos.pluck(:filename).to_set
+    candidates = photo_files.filter_map do |photofile|
+      target_fn = filepath_to_fn(photofile)
+      next if existing_fns.include?(target_fn)
+
+      [photofile, target_fn]
+    end
+    return 0 if candidates.empty?
+
+    meta_all = Exiftool.new(candidates.map(&:first))
+
+    candidates.each do |photofile, target_fn|
+      meta = meta_all.result_for(photofile).to_hash
+      catalog.photos.create!(
+        photo_dsc: fn_to_dsc(photofile, dirpath),
+        filename:  target_fn,
+        photodate: parse_photo_date(meta[:create_date], photofile),
+        latitude:  meta[:gps_latitude],
+        longitude: meta[:gps_longitude],
+        width:     meta[:image_width],
+        height:    meta[:image_height]
+      )
+    end
+
+    candidates.size
+  end
+
+  def parse_photo_date(raw_date, photofile)
+    if raw_date.present?
+      parsed = raw_date.to_s.sub(/:/, "/").sub(/:/, "/").to_datetime rescue nil
+      return parsed if parsed.present?
+    end
+
+    File.mtime(photofile)
   end
 
   def initialize_gang_location_state
