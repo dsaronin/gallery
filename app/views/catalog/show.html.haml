@@ -6,6 +6,7 @@
       .header-left
         %h3.catalog-title= @catalog.name
         = link_to "« Catalogs", catalog_index_path, class: "header-back-link"
+        = button_to "Refresh #{::Gallery::Environ::NAV_RAQO_GLYPH}", refresh_catalog_path(@catalog), method: :post, form_class: "inline-action-form", class: "header-action-btn", data: { turbo: false }
 
       .header-right
         - if is_curated

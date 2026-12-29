@@ -22,6 +22,7 @@ Rails.application.routes.draw do
     member do
       post :lookup_location
       post :assign_location
+      post :refresh
     end
   end
 

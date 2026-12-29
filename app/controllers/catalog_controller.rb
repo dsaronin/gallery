@@ -6,7 +6,8 @@
 class CatalogController < ApplicationController
   include CatalogHelper
   include CollectionGangTaggable
-  before_action :validate_catalog, only: [:show, :assign_tag, :lookup_location, :assign_location]
+
+  before_action :validate_catalog, only: [:show, :assign_tag, :lookup_location, :assign_location, :refresh]
  
 # ----------------------------------------------------------
   # GALLERY_PATH, GALLERY_BASE, GALLERY_SOURCE
@@ -120,6 +121,30 @@ class CatalogController < ApplicationController
     flash[:notice] = "Ingested catalog '#{catalog.name}' (#{ingested_count} photos loaded)."
     flash[:show_flash] = true
     redirect_to catalog_index_path
+  end
+
+# ----------------------------------------------------------
+# refresh  -- scans catalog source directory and ingests any new JPEGs
+# ----------------------------------------------------------
+  def refresh
+    dirpath, dotfile_warning = resolve_catalog_dirpath(@catalog.fname)
+
+    unless Dir.exist?(dirpath)
+      abort_msg = "Refresh aborted: directory not found."
+      flash[:alert] = [dotfile_warning, abort_msg].compact.join(" ")
+      flash[:show_flash] = true
+      redirect_to catalog_path(@catalog) and return
+    end
+
+    @catalog.update!(fpath: dirpath) if @catalog.fpath != dirpath
+
+    photo_files    = Dir.glob(File.join(dirpath, "*.{jpg,JPG,jpeg,JPEG}"))
+    ingested_count = ingest_photos_into(@catalog, photo_files, dirpath)
+
+    flash[:alert]  = dotfile_warning if dotfile_warning.present?
+    flash[:notice] = ingested_count.positive? ? "#{ingested_count} added." : "No new photos."
+    flash[:show_flash] = true
+    redirect_to catalog_path(@catalog)
   end
 
 # ----------------------------------------------------------
