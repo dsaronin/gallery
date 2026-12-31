@@ -7,7 +7,7 @@ class CatalogController < ApplicationController
   include CatalogHelper
   include CollectionGangTaggable
 
-  before_action :validate_catalog, only: [:show, :assign_tag, :lookup_location, :assign_location, :refresh]
+  before_action :validate_catalog, only: [:show, :assign_tag, :lookup_location, :assign_location, :refresh, :filter, :clear_filter]
  
 # ----------------------------------------------------------
   # GALLERY_PATH, GALLERY_BASE, GALLERY_SOURCE
@@ -26,6 +26,7 @@ class CatalogController < ApplicationController
 # ----------------------------------------------------------
   def show
     initialize_gang_location_state
+    load_display_filter_state
   end
 
 # ----------------------------------------------------------
@@ -148,6 +149,28 @@ class CatalogController < ApplicationController
   end
 
 # ----------------------------------------------------------
+# filter  -- persists star/tag display filter on catalog
+# ----------------------------------------------------------
+  def filter
+    criteria = ::Gallery::CurationCriteria.new(display_filter_params)
+    @catalog.update!(display_filter: (criteria.active? ? criteria : nil))
+
+    flash[:notice]     = criteria.active? ? "Display filter applied." : "Display filter cleared."
+    flash[:show_flash] = true
+    redirect_to catalog_path(@catalog)
+  end
+
+# ----------------------------------------------------------
+# clear_filter  -- clears persisted display filter on catalog
+# ----------------------------------------------------------
+  def clear_filter
+    @catalog.update!(display_filter: nil)
+
+    flash[:notice]     = "Display filter cleared."
+    flash[:show_flash] = true
+    redirect_to catalog_path(@catalog)
+  end
+# ----------------------------------------------------------
 # update  -- rechecks a catalog for any recent unload pics & loads them
 # ----------------------------------------------------------
 
@@ -224,6 +247,18 @@ def update
 
   def catalog_params
     params.require(:catalog).permit(:name, :talent_id)
+  end
+
+  def display_filter_params
+    params.fetch(:display_filter, {}).permit(:min_stars, tag_ids: [])
+  end
+
+  def load_display_filter_state
+    @display_filter    = @catalog.display_filter_active? ? @catalog.display_filter : ::Gallery::CurationCriteria.new
+    @displayed_photos  = @catalog.filtered_photos
+    @total_count       = @catalog.photos.size
+    @filtered_count    = @displayed_photos.size
+    @filter_categories = @catalog.assigned_categories
   end
 
   def ingest_photos_into(catalog, photo_files, dirpath)

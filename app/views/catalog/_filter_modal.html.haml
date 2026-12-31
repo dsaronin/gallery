@@ -1,0 +1,38 @@
+-# app/views/catalog/_filter_modal.html.haml
+- min_stars_val = display_filter.min_stars
+
+%dialog.catalog-filter-modal#catalog-filter-modal
+  .modal-header
+    = button_to "Clear Filter", clear_filter_catalog_path(catalog), method: :delete, form_class: "modal-clear-form", class: "btn-modal btn-modal-clear", data: { turbo: false }
+    %button.modal-close-btn{ type: "button", title: "Close", onclick: "document.getElementById('catalog-filter-modal').close();" } ✕
+
+  = form_with url: filter_catalog_path(catalog), method: :patch, id: "catalog-filter-form", data: { turbo: false }, class: "modal-filter-form" do |f|
+    .filter-group.star-filter-field
+      %h5.filter-heading Minimum Stars
+      = hidden_field_tag "display_filter[min_stars]", min_stars_val, id: "catalog_display_filter_min_stars"
+      .filter-star-bar
+        %button.filter-star-btn{ type: "button", title: "Any", onclick: "document.getElementById('catalog_display_filter_min_stars').value = ''; document.querySelectorAll('#catalog-filter-modal .filter-star-btn').forEach(b => b.classList.remove('active'));" }
+          ∅
+        - (1..5).each do |s|
+          %button.filter-star-btn{ type: "button", class: ("active" if min_stars_val.to_i >= s), title: "#{s}+ Stars", onclick: "document.getElementById('catalog_display_filter_min_stars').value = '#{s}'; document.querySelectorAll('#catalog-filter-modal .filter-star-btn').forEach((b, idx) => { if (idx > 0) { b.classList.toggle('active', idx <= #{s}); } });" }
+            ★
+
+    .filter-group.filter-group-tags
+      %h5.filter-heading Category :: Tag
+      - if filter_categories.any?
+        .scroll-pane
+          .scroll-pane-inner
+            - filter_categories.each do |category|
+              .category-section
+                %strong= category.name
+                .checkbox-list
+                  - category.tags.each do |tag|
+                    %label.checkbox-label
+                      = check_box_tag "display_filter[tag_ids][]", tag.id, display_filter.tag_ids.include?(tag.id)
+                      = tag.name
+      - else
+        %p.empty-tags-note No tags assigned to photos in this catalog yet.
+
+  .modal-footer
+    %button.btn-modal.btn-modal-cancel{ type: "button", onclick: "document.getElementById('catalog-filter-modal').close();" } Cancel
+    %button.btn-modal.btn-modal-apply{ type: "submit", form: "catalog-filter-form" } Apply Filter

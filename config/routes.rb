@@ -20,9 +20,11 @@ Rails.application.routes.draw do
   post 'catalog/loadphotos'
   resources :catalog, only: [:show, :update, :destroy], concerns: :gang_taggable do
     member do
-      post :lookup_location
-      post :assign_location
-      post :refresh
+      post   :lookup_location
+      post   :assign_location
+      post   :refresh
+      patch  :filter
+      delete :clear_filter
     end
   end
 

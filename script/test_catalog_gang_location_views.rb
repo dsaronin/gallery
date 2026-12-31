@@ -25,7 +25,7 @@ begin
   raise "Did not expect gang-location frame on empty catalog" if sess.response.body.include?("collection-gang-location-section")
   puts "  [PASS] Empty catalog omits gang-location section."
 
-  # 2. Catalog with ungeotagged photo renders gang-location form without Lookup MTAANI button
+  # 2. Catalog with ungeotagged photo renders gang-location form without MTAANI » button
   p1 = catalog.photos.create!(
     photo_dsc: "Ungeotagged Shot",
     filename:  "view_loc_#{token}_1.jpg",
@@ -37,12 +37,12 @@ begin
   raise "Expected 200 OK on catalog show" unless sess.status == 200
   body_nogps = sess.response.body
   raise "Expected turbo-frame catalog_gang_location_#{catalog.id}" unless body_nogps.include?(%(id="catalog_gang_location_#{catalog.id}"))
-  raise "Expected Apply Location submit button" unless body_nogps.include?("Apply Location")
+  raise "Expected Apply » submit button" unless body_nogps.include?("Apply »")
   raise "Expected location_feature select dropdown" unless body_nogps.include?(%(name="location_feature"))
-  raise "Did not expect Lookup MTAANI without geotagged photos" if body_nogps.include?("Lookup MTAANI")
-  puts "  [PASS] Ungeotagged catalog renders gang-location form without Lookup MTAANI."
+  raise "Did not expect MTAANI » without geotagged photos" if body_nogps.include?("MTAANI »")
+  puts "  [PASS] Ungeotagged catalog renders gang-location form without MTAANI »."
 
-  # 3. Adding a geotagged photo exposes Lookup MTAANI button
+  # 3. Adding a geotagged photo exposes MTAANI » button
   p2 = catalog.photos.create!(
     photo_dsc: "Geotagged Shot",
     filename:  "view_loc_#{token}_2.jpg",
@@ -55,10 +55,10 @@ begin
   sess.get(helpers.catalog_path(catalog))
   raise "Expected 200 OK on geotagged catalog show" unless sess.status == 200
   body_gps = sess.response.body
-  raise "Expected Lookup MTAANI button when geotagged photo exists" unless body_gps.include?("Lookup MTAANI")
+  raise "Expected MTAANI » button when geotagged photo exists" unless body_gps.include?("MTAANI »")
   raise "Expected form action pointing to assign_location" unless body_gps.include?(helpers.assign_location_catalog_path(catalog))
   raise "Expected form action pointing to lookup_location" unless body_gps.include?(helpers.lookup_location_catalog_path(catalog))
-  puts "  [PASS] Geotagged catalog renders Lookup MTAANI and Apply Location forms."
+  puts "  [PASS] Geotagged catalog renders MTAANI » and Apply » forms."
 
   puts "==> All Step 3C view checks passed successfully!"
 ensure

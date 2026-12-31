@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_15_170000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_31_010925) do
   create_table "catalogs", force: :cascade do |t|
     t.string "name"
     t.string "fname"
@@ -18,6 +18,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_15_170000) do
     t.integer "talent_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.text "display_filter"
     t.index ["fname"], name: "index_catalogs_on_fname", unique: true
     t.index ["talent_id"], name: "index_catalogs_on_talent_id"
   end

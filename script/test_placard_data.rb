@@ -90,7 +90,11 @@ begin
     raise "Expected title 'Morning Fog Over Oakland', got '#{pd.title}'" unless pd.title == "Morning Fog Over Oakland"
     raise "Expected name alias to match title" unless pd.name == "Morning Fog Over Oakland"
     raise "Expected year '2025', got '#{pd.date_created_display}'" unless pd.date_created_display == "2025"
-    raise "Expected coordinates '37.8044, -122.2712', got '#{pd.location_display}'" unless pd.location_display == "37.8044, -122.2712"
+    raise "Expected nil location_display when structured location is blank, got '#{pd.location_display}'" unless pd.location_display.nil?
+
+    photo.update!(location_local: "Oakland", location_region: "CA", location_nation: "USA")
+    pd_loc = photo.placard_data
+    raise "Expected structured location 'Oakland, CA, USA', got '#{pd_loc.location_display}'" unless pd_loc.location_display == "Oakland, CA, USA"
     raise "Expected curatorial_notes 'Shot from Grizzly Peak'" unless pd.curatorial_notes == "Shot from Grizzly Peak"
     raise "Expected intrinsic? to be true for :title" unless pd.intrinsic?(:title)
 

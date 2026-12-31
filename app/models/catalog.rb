@@ -16,7 +16,30 @@ class Catalog < ApplicationRecord
   validates_presence_of  :fpath
 
   before_validation :set_default_name
+  serialize :display_filter, coder: Gallery::CurationCriteria
+
 # ------------------------------------------------------------------------------
+
+  def display_filter_active?
+    display_filter.present? && display_filter.active?
+  end
+
+  def filtered_photos
+    return photos unless display_filter_active?
+
+    PhotoQuery.new(display_filter, photos).resolve
+  end
+
+  def assigned_categories
+    tag_ids = Tag.joins(:photos)
+                 .where(photos: { catalog_id: id })
+                 .distinct
+                 .select(:id)
+
+    Category.includes(:tags)
+            .where(tags: { id: tag_ids })
+            .order("categories.name ASC, tags.name ASC")
+  end
 
   def curated?
     photo_ids = photos.select(:id)

@@ -1,4 +1,5 @@
-- is_curated = @catalog.curated?
+- is_curated    = @catalog.curated?
+- filter_active = @catalog.display_filter_active?
 
 .view-container#catalog-show-view
   .catalog-card
@@ -7,24 +8,32 @@
         %h3.catalog-title= @catalog.name
         = link_to "« Catalogs", catalog_index_path, class: "header-back-link"
         = button_to "Refresh #{::Gallery::Environ::NAV_RAQO_GLYPH}", refresh_catalog_path(@catalog), method: :post, form_class: "inline-action-form", class: "header-action-btn", data: { turbo: false }
+        %button.header-action-btn{ type: "button", class: ("is-filter-active" if filter_active), onclick: "document.getElementById('catalog-filter-modal').showModal();" }
+          = filter_active ? "Filter ●" : "Filter"
 
       .header-right
         - if is_curated
           %span.badge-curated Curated
-        %span.photo-count= "#{@catalog.photos.size} #{'photo'.pluralize(@catalog.photos.size)}"
+        - if filter_active
+          %span.photo-count= "#{@filtered_count} / #{@total_count} #{'photo'.pluralize(@total_count)}"
+        - else
+          %span.photo-count= "#{@total_count} #{'photo'.pluralize(@total_count)}"
         %span.catalog-fpath= @catalog.fname
 
     .thumbnail-grid-wrapper
-      .thumbnail-grid
-        - @catalog.photos.each do |p|
-          - is_cover = @catalog.talent.present? && @catalog.talent.cover_id == p.id
-          .thumbnail{ class: ("is-talent-cover" if is_cover) }
-            - if @catalog.talent.present?
-              = button_to "", set_cover_talent_path(@catalog.talent, photo_id: p.id), method: :patch, class: "btn-cover-hit-area", title: (is_cover ? "Current talent cover" : "Click background to set as talent cover")
-            %a{ href: url_for(p) }
-              %img{ src: public_fn(p.filename), class: "image", alt: p.photo_dsc }
-            = render partial: "photo/star_rating", locals: { photo: p }
-            = link_to p.photo_dsc, p, class: "photo-desc-link"
+      - if @displayed_photos.any?
+        .thumbnail-grid
+          - @displayed_photos.each do |p|
+            - is_cover = @catalog.talent.present? && @catalog.talent.cover_id == p.id
+            .thumbnail{ class: ("is-talent-cover" if is_cover) }
+              - if @catalog.talent.present?
+                = button_to "", set_cover_talent_path(@catalog.talent, photo_id: p.id), method: :patch, class: "btn-cover-hit-area", title: (is_cover ? "Current talent cover" : "Click background to set as talent cover")
+              %a{ href: url_for(p) }
+                %img{ src: public_fn(p.filename), class: "image", alt: p.photo_dsc }
+              = render partial: "photo/star_rating", locals: { photo: p }
+              = link_to p.photo_dsc, p, class: "photo-desc-link"
+      - elsif filter_active
+        %p.empty-filter-state No photos match the active display filter.
 
     - if @catalog.photos.any?
       = render partial: "shared/collection_gang_tag", locals: { assign_tag_path: assign_tag_catalog_path(@catalog) }
@@ -47,4 +56,6 @@
             .usage-links
               - exhibitions.each do |exhibition|
                 = link_to exhibition.title, exhibition_path(exhibition), class: "usage-link"
+
+  = render partial: "catalog/filter_modal", locals: { catalog: @catalog, display_filter: @display_filter, filter_categories: @filter_categories }
 

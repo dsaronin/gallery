@@ -241,6 +241,8 @@
           cursor: pointer
           &:hover
             text-decoration: underline
+          &.is-filter-active
+            color: colors.$colorPrimaryAccent700
 
       .header-right
         .badge-curated
@@ -437,6 +439,167 @@
 
           .usage-label
             min-width: 0
-// *****************************************************
-// *****************************************************
+
+  .empty-filter-state
+    margin: 1.5em 0
+    font-size: 0.85rem
+    font-style: italic
+    color: colors.$colorBGray600
+    text-align: center
+
+  .catalog-filter-modal
+    width: 90%
+    max-width: 24em
+    padding: 0
+    margin: auto
+    font-size: 0.85rem
+    color: colors.$colorBGray800
+    background-color: colors.$colorBGray025
+    border: 1px solid colors.$colorBGray200
+    +md.MD_CORNER(3px)
+    box-shadow: 0 0.5em 1.5em rgba(0, 0, 0, 0.25)
+
+    &::backdrop
+      background-color: rgba(0, 0, 0, 0.45)
+
+    .modal-header
+      display: flex
+      justify-content: space-between
+      align-items: center
+      padding: 0.65em 0.9em
+      border-bottom: 1px solid colors.$colorBGray200
+
+      .modal-clear-form
+        margin: 0
+        padding: 0
+        display: inline-flex
+
+      .modal-close-btn
+        background: none
+        border: none
+        padding: 0.1em 0.35em
+        margin: 0
+        font-size: 0.95rem
+        font-weight: bold
+        line-height: 1
+        color: colors.$colorBGray600
+        cursor: pointer
+
+        &:hover
+          color: colors.$TURKIYE_RED
+
+    .modal-filter-form
+      display: flex
+      flex-direction: column
+      gap: 0.9em
+      padding: 0.85em 0.9em
+
+      .filter-group
+        display: flex
+        flex-direction: column
+        gap: 0.4em
+        width: 100%
+
+      .filter-heading
+        margin: 0
+        font-size: 0.72rem
+        font-weight: 800
+        text-transform: uppercase
+        color: colors.$colorBGray700
+
+      .filter-star-bar
+        display: inline-flex
+        align-items: center
+        gap: 0.15em
+
+        .filter-star-btn
+          background: none
+          border: none
+          outline: none
+          cursor: pointer
+          padding: 0 0.15em
+          margin: 0
+          line-height: 1
+          font-size: 1.05rem
+          color: colors.$colorBGray300
+          transition: color 0.15s ease
+
+          &:first-child
+            font-size: 0.8rem
+            font-weight: bold
+            color: colors.$colorBGray400
+            margin-right: 0.25em
+
+            &:hover
+              color: colors.$TURKIYE_RED
+
+          &:hover
+            color: colors.$colorPrimaryAccent700
+
+          &.active
+            color: colors.$colorPrimaryAccent700
+
+      .scroll-pane
+        max-height: 12em
+        overflow-y: auto
+        box-sizing: border-box
+        border: 1px solid colors.$colorBGray200
+        background-color: #fff
+        +md.MD_CORNER(3px)
+        padding: 0.45em 0.6em
+
+      .category-section
+        margin-top: 0.45em
+
+        &:first-child
+          margin-top: 0
+
+        strong
+          display: block
+          font-size: 0.72rem
+          color: colors.$colorBGray600
+          margin-bottom: 0.2em
+
+      .checkbox-list
+        display: flex
+        flex-direction: column
+        gap: 0.25em
+
+      .checkbox-label
+        display: flex
+        align-items: center
+        gap: 0.45em
+        font-size: 0.78rem
+        color: colors.$colorBGray800
+        cursor: pointer
+
+        input[type="checkbox"]
+          margin: 0
+
+      .empty-tags-note
+        margin: 0
+        font-size: 0.75rem
+        font-style: italic
+        color: colors.$colorBGray500
+
+    .modal-footer
+      display: flex
+      justify-content: space-between
+      align-items: center
+      padding: 0.65em 0.9em
+      border-top: 1px solid colors.$colorBGray200
+
+    .btn-modal
+      +md.MD_BUTTON
+      font-size: 0.75rem
+      line-height: 1.2
+      padding: 0.35em 0.75em
+      cursor: pointer
+
+    .btn-modal-clear
+      color: colors.$TURKIYE_RED
+
+    .btn-modal-apply
+      font-weight: bold
+      color: colors.$colorSecondary900
 
