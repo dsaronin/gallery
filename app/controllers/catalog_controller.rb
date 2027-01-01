@@ -340,7 +340,10 @@ def update
           locals:  gang_location_locals
         )
       end
-      format.html { render :show, status: :ok }
+      format.html do
+        load_display_filter_state
+        render :show, status: :ok
+      end
     end
   end
 
